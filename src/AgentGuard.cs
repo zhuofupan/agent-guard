@@ -267,20 +267,28 @@ sealed class Guard : Form {
 
         var settings = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = new Padding(0, 0, 0, 10) };
         settings.Controls.Add(At("设置 · 关机与休息", 15, 10, 13, Ink, true));
-        var authorLabel = At("by " + AuthorName, 0, 13, 9, Muted, false);
-        var repoLink = new LinkLabel {
-            Text = "🔗",
-            AutoSize = true,
-            Font = new Font("Segoe UI Emoji", 10f),
-            LinkColor = Blue,
-            ActiveLinkColor = Ink,
-            VisitedLinkColor = Blue,
-            LinkBehavior = LinkBehavior.HoverUnderline,
+        var authorLabel = At("by " + AuthorName, 0, 12, 9, Muted, false);
+        Image githubIcon;
+        using (var stream = typeof(Guard).Assembly.GetManifestResourceStream("github-mark.png"))
+        using (var raw = Image.FromStream(stream)) {
+            var scaled = new Bitmap(18, 18);
+            using (var g = Graphics.FromImage(scaled)) {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g.DrawImage(raw, 0, 0, 18, 18);
+            }
+            githubIcon = scaled;
+        }
+        var repoLink = new PictureBox {
+            Image = githubIcon,
+            Size = new Size(18, 18),
+            SizeMode = PictureBoxSizeMode.Zoom,
             Cursor = Cursors.Hand,
             BackColor = Color.Transparent,
             AccessibleName = "GitHub 仓库",
         };
-        repoLink.LinkClicked += (sender, args) => {
+        repoLink.Click += (sender, args) => {
             try { Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true }); }
             catch (Exception error) { MessageBox.Show("无法打开浏览器：" + error.Message, AppName); }
         };
@@ -309,8 +317,8 @@ sealed class Guard : Form {
         var save = PutButton(settings, "保存设置", 737, 102, 112, true, Save);
         settings.Resize += (sender, args) => {
             AlignRight(settings, 24, 14, rest, warn, save);
-            repoLink.Location = new Point(save.Right - repoLink.Width, 11);
-            authorLabel.Location = new Point(repoLink.Left - authorLabel.Width - 2, 13);
+            repoLink.Location = new Point(save.Right - repoLink.Width, 12);
+            authorLabel.Location = new Point(repoLink.Left - authorLabel.Width - 6, 13);
         };
         page.Controls.Add(settings, 0, 1);
 
