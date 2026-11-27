@@ -314,14 +314,14 @@ sealed class Guard : Form {
         sourceFilter.SelectedIndex = 0;
         sourceFilter.SelectedIndexChanged += (sender, args) => { sessionPage = 0; if (displayedRows != null) RenderSessions(); };
         status.Controls.Add(sourceFilter);
-        var refresh = PutButton(status, "刷新会话", 701, 14, 104, false, () => nextRefresh = TimeSpan.Zero);
-        var dirConfig = PutButton(status, "📁", 813, 14, 38, false, OpenDirectoryConfig);
+        var dirConfig = PutButton(status, "📁", 695, 14, 38, false, OpenDirectoryConfig);
         dirConfig.Font = new Font("Segoe UI Emoji", 12);
         dirConfig.AccessibleName = "目录配置";
         var dirTip = new ToolTip();
         dirTip.SetToolTip(dirConfig, "软件目录配置（config.json）");
+        var refresh = PutButton(status, "刷新会话", 743, 14, 104, false, () => nextRefresh = TimeSpan.Zero);
         status.Resize += (sender, args) => {
-            AlignRight(status, 24, 10, sourceLabel, sourceFilter, refresh, dirConfig);
+            AlignRight(status, 24, 10, sourceLabel, sourceFilter, dirConfig, refresh);
             detail.Size = new Size(Math.Max(0, sourceLabel.Left - detail.Left - 12), detail.Font.Height + 2);
         };
         page.Controls.Add(status, 0, 2);
