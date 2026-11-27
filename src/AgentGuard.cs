@@ -317,8 +317,9 @@ sealed class Guard : Form {
         sourceFilter.SelectedIndex = 0;
         sourceFilter.SelectedIndexChanged += (sender, args) => { sessionPage = 0; if (displayedRows != null) RenderSessions(); };
         status.Controls.Add(sourceFilter);
-        var dirConfig = PutButton(status, "", 695, 14, 34, false, OpenDirectoryConfig);
-        dirConfig.Image = CreateFolderEmoji(22);
+        var dirConfig = PutButton(status, "", 280, 6, 28, false, OpenDirectoryConfig);
+        dirConfig.Height = 26;
+        dirConfig.Image = CreateFolderEmoji(20);
         dirConfig.ImageAlign = ContentAlignment.MiddleCenter;
         dirConfig.BackColor = Color.Transparent;
         dirConfig.FlatAppearance.BorderSize = 0;
@@ -327,10 +328,16 @@ sealed class Guard : Form {
         dirConfig.AccessibleName = "目录配置";
         var dirTip = new ToolTip();
         dirTip.SetToolTip(dirConfig, "软件目录配置（config.json）");
+        Action placeDirConfig = () => {
+            dirConfig.Left = summary.Right + 6;
+            dirConfig.Top = summary.Top + (summary.Height - dirConfig.Height) / 2;
+        };
+        summary.SizeChanged += (sender, args) => placeDirConfig();
         var refresh = PutButton(status, "刷新会话", 737, 14, 112, false, () => nextRefresh = TimeSpan.Zero);
         status.Resize += (sender, args) => {
-            AlignRight(status, 24, 10, dirConfig, sourceLabel, sourceFilter, refresh);
-            detail.Size = new Size(Math.Max(0, dirConfig.Left - detail.Left - 12), detail.Font.Height + 2);
+            AlignRight(status, 24, 14, sourceLabel, sourceFilter, refresh);
+            detail.Size = new Size(Math.Max(0, sourceLabel.Left - detail.Left - 12), detail.Font.Height + 2);
+            placeDirConfig();
         };
         page.Controls.Add(status, 0, 2);
 
