@@ -262,8 +262,13 @@ sealed class Guard : Form {
         var brand = At(AppName, 16, 37, 25, Ink, true);
         brand.UseMnemonic = false;
         heading.Controls.Add(brand);
+        foreach (Control label in heading.Controls) label.BackColor = Color.Transparent;
+        page.Controls.Add(heading, 0, 0);
+
+        var settings = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = new Padding(0, 0, 0, 10) };
+        settings.Controls.Add(At("设置 · 关机与休息", 15, 10, 13, Ink, true));
         var credit = new LinkLabel {
-            Text = "by " + AuthorName + "  ·  github.com/zhuofupan/agent-guard",
+            Text = "by " + AuthorName + " 🔗",
             AutoSize = true,
             Font = new Font("Microsoft YaHei UI", 9.5f),
             ForeColor = Muted,
@@ -274,23 +279,14 @@ sealed class Guard : Form {
             Cursor = Cursors.Hand,
             BackColor = Color.Transparent,
         };
-        var linkStart = credit.Text.IndexOf("github.com", StringComparison.Ordinal);
+        var linkStart = credit.Text.IndexOf("🔗", StringComparison.Ordinal);
         credit.Links.Add(linkStart, credit.Text.Length - linkStart, RepoUrl);
         credit.LinkClicked += (sender, args) => {
             try { Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true }); }
             catch (Exception error) { MessageBox.Show("无法打开浏览器：" + error.Message, AppName); }
         };
-        heading.Controls.Add(credit);
-        heading.Resize += (sender, args) => {
-            var mascot = (int)Math.Round(heading.ClientSize.Height * 0.69f);
-            credit.Location = new Point(Math.Max(brand.Right + 16, heading.ClientSize.Width - mascot - 44 - credit.Width),
-                heading.ClientSize.Height - credit.Height - 14);
-        };
-        foreach (Control label in heading.Controls) label.BackColor = Color.Transparent;
-        page.Controls.Add(heading, 0, 0);
-
-        var settings = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = new Padding(0, 0, 0, 10) };
-        settings.Controls.Add(At("设置 · 关机与休息", 15, 10, 13, Ink, true));
+        new ToolTip().SetToolTip(credit, RepoUrl);
+        settings.Controls.Add(credit);
         AddField(settings, "开始 H:mm", start, 16, 82);
         AddField(settings, "结束 H:mm", end, 110, 82);
         AddField(settings, "复检延时（分）", interval, 213, 115);
@@ -311,7 +307,10 @@ sealed class Guard : Form {
         warn.BackColor = Color.FromArgb(255, 238, 242); warn.ForeColor = Color.FromArgb(150, 36, 63);
         warn.FlatAppearance.BorderColor = Color.FromArgb(238, 201, 211);
         var save = PutButton(settings, "保存设置", 737, 102, 112, true, Save);
-        settings.Resize += (sender, args) => AlignRight(settings, 24, 14, rest, warn, save);
+        settings.Resize += (sender, args) => {
+            AlignRight(settings, 24, 14, rest, warn, save);
+            credit.Location = new Point(save.Right - credit.Width, 12);
+        };
         page.Controls.Add(settings, 0, 1);
 
         var status = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(238, 249, 244), Margin = new Padding(0, 0, 0, 9) };
