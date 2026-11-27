@@ -317,8 +317,9 @@ sealed class Guard : Form {
         sourceFilter.SelectedIndex = 0;
         sourceFilter.SelectedIndexChanged += (sender, args) => { sessionPage = 0; if (displayedRows != null) RenderSessions(); };
         status.Controls.Add(sourceFilter);
-        var dirConfig = PutButton(status, "📁", 695, 14, 34, false, OpenDirectoryConfig);
-        dirConfig.Font = new Font("Segoe UI Emoji", 13);
+        var dirConfig = PutButton(status, "", 695, 14, 34, false, OpenDirectoryConfig);
+        dirConfig.Image = CreateFolderEmoji(22);
+        dirConfig.ImageAlign = ContentAlignment.MiddleCenter;
         dirConfig.BackColor = Color.Transparent;
         dirConfig.FlatAppearance.BorderSize = 0;
         dirConfig.FlatAppearance.MouseOverBackColor = Color.FromArgb(222, 240, 232);
@@ -495,6 +496,43 @@ sealed class Guard : Form {
         parent.Controls.Add(At(title, x, 41, 10, Muted, false));
         input.SetBounds(x, 64, width, 29); parent.Controls.Add(input);
     }
+    static Bitmap CreateFolderEmoji(int size) {
+        var bmp = new Bitmap(size, size);
+        using (var g = Graphics.FromImage(bmp)) {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.ScaleTransform(size / 24f, size / 24f);
+            using (var back = new GraphicsPath()) {
+                back.AddArc(2f, 4f, 4f, 4f, 180, 90);
+                back.AddLine(4f, 4f, 9.2f, 4f);
+                back.AddLine(11.2f, 6.5f, 20f, 6.5f);
+                back.AddArc(18f, 6.5f, 4f, 4f, 270, 90);
+                back.AddLine(22f, 10f, 22f, 18f);
+                back.AddArc(18f, 16f, 4f, 4f, 0, 90);
+                back.AddLine(20f, 20f, 4f, 20f);
+                back.AddArc(2f, 16f, 4f, 4f, 90, 90);
+                back.CloseFigure();
+                using (var b = new SolidBrush(Color.FromArgb(226, 163, 27))) g.FillPath(b, back);
+            }
+            using (var front = new GraphicsPath()) {
+                front.AddArc(2f, 8f, 4f, 4f, 180, 90);
+                front.AddLine(4f, 8f, 20f, 8f);
+                front.AddArc(18f, 8f, 4f, 4f, 270, 90);
+                front.AddLine(22f, 10f, 22f, 18f);
+                front.AddArc(18f, 16f, 4f, 4f, 0, 90);
+                front.AddLine(20f, 20f, 4f, 20f);
+                front.AddArc(2f, 16f, 4f, 4f, 90, 90);
+                front.CloseFigure();
+                using (var grad = new LinearGradientBrush(new RectangleF(2f, 8f, 20f, 12f),
+                    Color.FromArgb(255, 217, 94), Color.FromArgb(245, 182, 41), 90f))
+                    g.FillPath(grad, front);
+                using (var pen = new Pen(Color.FromArgb(198, 134, 16), 0.9f))
+                    g.DrawPath(pen, front);
+            }
+        }
+        return bmp;
+    }
+
     static Button PutButton(Control parent, string title, int x, int y, int width, bool primary, Action click) {
         var button = new Button { Text = title, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand,
             ForeColor = primary ? Color.White : Blue, BackColor = primary ? Blue : Color.White };
