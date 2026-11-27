@@ -66,7 +66,7 @@
 
 ## 目录配置（`config.json`）
 
-程序运行时会读取同目录下的 `config.json`（也可在「刷新会话」左侧点击 **「📁」** 图标图形化修改并保存）。首次使用可复制 [config.example.json](config.example.json) 为 `config.json`：
+程序运行时会读取同目录下的 `config.json`（也可在「会话来源」左侧点击 **「📁」** 图标图形化修改并保存）。首次使用可复制 [config.example.json](config.example.json) 为 `config.json`：
 
 ```json
 {

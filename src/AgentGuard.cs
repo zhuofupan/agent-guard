@@ -327,10 +327,10 @@ sealed class Guard : Form {
         dirConfig.AccessibleName = "目录配置";
         var dirTip = new ToolTip();
         dirTip.SetToolTip(dirConfig, "软件目录配置（config.json）");
-        var refresh = PutButton(status, "刷新会话", 743, 14, 104, false, () => nextRefresh = TimeSpan.Zero);
+        var refresh = PutButton(status, "刷新会话", 737, 14, 112, false, () => nextRefresh = TimeSpan.Zero);
         status.Resize += (sender, args) => {
-            AlignRight(status, 24, 10, sourceLabel, sourceFilter, dirConfig, refresh);
-            detail.Size = new Size(Math.Max(0, sourceLabel.Left - detail.Left - 12), detail.Font.Height + 2);
+            AlignRight(status, 24, 10, dirConfig, sourceLabel, sourceFilter, refresh);
+            detail.Size = new Size(Math.Max(0, dirConfig.Left - detail.Left - 12), detail.Font.Height + 2);
         };
         page.Controls.Add(status, 0, 2);
 
