@@ -168,6 +168,7 @@ sealed class Guard : Form {
     readonly NotifyIcon tray = new NotifyIcon();
     WaterBadge waterBadge;
     readonly string capture;
+    readonly bool docsOnly;
     Rules rules = new Rules();
     Form popup, breakPopup, shutdownPreview;
     const int ReminderMargin = 12, ReminderGap = 8, CompletionCycles = 5;
@@ -211,16 +212,18 @@ sealed class Guard : Form {
         if (args.Length == 1 && args[0] == "--verify") { Verify(); return; }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        var capture = args.Length == 2 && args[0] == "--capture" ? args[1] : null;
+        var capture = args.Length == 2 && (args[0] == "--capture" || args[0] == "--docs-shots") ? args[1] : null;
+        var docsOnly = args.Length == 2 && args[0] == "--docs-shots";
         bool first;
         using (var mutex = new Mutex(true, capture == null ? @"Local\AgentShutdownGuard-20261121" : @"Local\AgentShutdownGuard-VisualTest", out first)) {
             if (!first) { MessageBox.Show("软件已在运行，请从系统托盘打开。", AppName); return; }
-            using (var app = new Guard(capture)) Application.Run(app);
+            using (var app = new Guard(capture, docsOnly)) Application.Run(app);
         }
     }
 
-    Guard(string capturePath) {
+    Guard(string capturePath, bool captureDocsOnly = false) {
         capture = capturePath;
+        docsOnly = captureDocsOnly;
         Text = AppName;
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Font = new Font("Microsoft YaHei UI", 11);
@@ -426,7 +429,7 @@ sealed class Guard : Form {
         };
         Resize += (sender, args) => { if (WindowState == FormWindowState.Minimized) Hide(); };
         timer.Tick += Tick;
-        Shown += (sender, args) => { if (capture == null) timer.Start(); else CapturePreview(); };
+        Shown += (sender, args) => { if (capture == null) timer.Start(); else if (docsOnly) CaptureDocsShots(); else CapturePreview(); };
     }
 
     protected override void OnHandleCreated(EventArgs args) {
@@ -1757,6 +1760,64 @@ sealed class Guard : Form {
             if (!process.WaitForExit(3000) || process.ExitCode != 0) throw new InvalidOperationException("Windows 未确认关机请求");
         }
         detail.Text = "已请求 Windows 正常关机";
+    }
+
+    async void CaptureDocsShots() {
+        try {
+            Directory.CreateDirectory(capture);
+            var now = new DateTimeOffset(2026, 11, 28, 0, 35, 0, TimeSpan.FromHours(8)).ToUnixTimeMilliseconds();
+            rules.Enabled = true;
+            rules.Start = "00:30";
+            rules.End = "07:00";
+            start.Text = rules.Start;
+            end.Text = rules.End;
+            enabled.Checked = true;
+            var snap = new Snapshot {
+                last = now,
+                magpieAvailable = true,
+                rows = new[] {
+                    new SessionRow { key = "t3:demo-t3-01", title = "重构项目配置并补充单元测试", busy = true, last = now },
+                    new SessionRow { key = "antigravity:demo-agy-01", title = "分析构建日志并优化打包脚本", busy = true, last = now - 18000 },
+                    new SessionRow { key = "codex:demo-codex-01", title = "实现列表分页与多来源筛选", busy = false, last = now - 320000 },
+                    new SessionRow { key = "desktop:demo-desktop-01", title = "梳理接口文档与变更说明", busy = false, last = now - 640000 },
+                    new SessionRow { key = "dsh:demo-dsh-01", title = "排查异步任务状态同步问题", busy = false, last = now - 910000 },
+                    new SessionRow { key = "workbuddy:demo-wb-01", title = "整理日常自动化巡检脚本", busy = false, last = now - 1420000 },
+                }
+            };
+            latestSnapshot = snap;
+            ShowState(snap);
+            UpdateStatus(TimeSpan.FromMinutes(23), new DateTime(2026, 11, 28, 0, 35, 0));
+            await Task.Delay(250);
+            Shot(this, Path.Combine(capture, "main.png"));
+
+            foreach (var sample in new[] {
+                new { Key = "t3:sample", Title = "重构项目配置并补充单元测试", File = "completion-t3.png" },
+                new { Key = "antigravity:sample", Title = "分析构建日志并优化打包脚本", File = "completion-antigravity.png" },
+                new { Key = "codex:sample", Title = "实现列表分页与多来源筛选", File = "completion-codex.png" },
+            }) {
+                using (var card = new BreakReminder(Font, false, false, 0, new SessionRow { key = sample.Key, title = sample.Title })) {
+                    card.Show();
+                    await Task.Delay(120);
+                    Shot(card, Path.Combine(capture, sample.File));
+                }
+            }
+
+            using (var water = new BreakReminder(Font, false, false, 5)) {
+                water.Show();
+                await Task.Delay(120);
+                water.Advance(TimeSpan.FromSeconds(60));
+                Shot(water, Path.Combine(capture, "break-reminder.png"));
+            }
+
+            OpenCountdown(15, now, true);
+            await Task.Delay(200);
+            Shot(shutdownPreview, Path.Combine(capture, "shutdown-countdown.png"));
+            shutdownPreview.Close();
+        } catch (Exception error) {
+            File.WriteAllText(Path.Combine(capture, "docs-error.txt"), error.ToString());
+        } finally {
+            ExitMonitoring();
+        }
     }
 
     async void CapturePreview() {

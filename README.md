@@ -4,6 +4,33 @@
 
 只需指定各 AI 客户端的数据目录（支持 `config.json` 或界面一键配置），软件即可自动定位本地会话记录与 SQLite 状态库，实时监测任务是否完成，在所有 AI 会话空闲后再执行安全关机。
 
+## 界面预览
+
+![主界面预览](docs/images/main.png)
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/images/completion-t3.png" alt="T3 Code 会话完成提醒" /><br />
+      <sub>T3 Code 会话完成卡片</sub>
+    </td>
+    <td align="center">
+      <img src="docs/images/completion-antigravity.png" alt="Antigravity 会话完成提醒" /><br />
+      <sub>Antigravity 会话完成卡片</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/images/break-reminder.png" alt="喝水休息提醒" /><br />
+      <sub>喝水休息提醒（像素蛇进度动画）</sub>
+    </td>
+    <td align="center">
+      <img src="docs/images/shutdown-countdown.png" alt="关机倒计时警告" /><br />
+      <sub>强制关机倒计时弹窗</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## 核心功能
