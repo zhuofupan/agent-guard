@@ -314,8 +314,12 @@ sealed class Guard : Form {
         sourceFilter.SelectedIndex = 0;
         sourceFilter.SelectedIndexChanged += (sender, args) => { sessionPage = 0; if (displayedRows != null) RenderSessions(); };
         status.Controls.Add(sourceFilter);
-        var dirConfig = PutButton(status, "📁", 695, 14, 38, false, OpenDirectoryConfig);
-        dirConfig.Font = new Font("Segoe UI Emoji", 12);
+        var dirConfig = PutButton(status, "📁", 695, 14, 34, false, OpenDirectoryConfig);
+        dirConfig.Font = new Font("Segoe UI Emoji", 13);
+        dirConfig.BackColor = Color.Transparent;
+        dirConfig.FlatAppearance.BorderSize = 0;
+        dirConfig.FlatAppearance.MouseOverBackColor = Color.FromArgb(222, 240, 232);
+        dirConfig.FlatAppearance.MouseDownBackColor = Color.FromArgb(206, 231, 220);
         dirConfig.AccessibleName = "目录配置";
         var dirTip = new ToolTip();
         dirTip.SetToolTip(dirConfig, "软件目录配置（config.json）");
