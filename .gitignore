@@ -1,0 +1,17 @@
+# Runtime & personal config files
+config.json
+settings.json
+water-reminder.state
+*.log
+*.tmp
+
+# Build outputs
+dist/
+*.exe
+*.pdb
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

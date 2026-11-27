@@ -1,0 +1,26 @@
+{
+  "nodePath": "",
+  "zstdPath": "",
+  "eventsLogPath": "",
+  "idleMinutes": 15,
+  "staleBusyHours": 6,
+  "codexBusyLookbackHours": 2,
+  "useTranscriptFallback": true,
+  "magpie": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 3425
+  },
+  "directories": {
+    "codex": "~/.codex",
+    "claudeCode": "~/.claude",
+    "claudeDesktop": "%LOCALAPPDATA%",
+    "deepseekHarness": "~/.dsh",
+    "workBuddy": [
+      "~/.workbuddy",
+      "~/.workbuddy-ai"
+    ],
+    "t3": "~/.t3",
+    "antigravity": "~/.gemini/antigravity"
+  }
+}
