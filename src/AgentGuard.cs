@@ -317,8 +317,10 @@ sealed class Guard : Form {
         sourceFilter.SelectedIndex = 0;
         sourceFilter.SelectedIndexChanged += (sender, args) => { sessionPage = 0; if (displayedRows != null) RenderSessions(); };
         status.Controls.Add(sourceFilter);
-        var dirConfig = PutButton(status, "📁", 280, 6, 28, false, OpenDirectoryConfig);
-        dirConfig.Height = 26;
+        var dirConfig = PutButton(status, "📁", 280, 4, 34, false, OpenDirectoryConfig);
+        dirConfig.Height = 32;
+        dirConfig.Padding = Padding.Empty;
+        dirConfig.TextAlign = ContentAlignment.MiddleCenter;
         dirConfig.Font = new Font("Segoe UI Emoji", 12, FontStyle.Bold);
         dirConfig.ForeColor = Ink;
         dirConfig.BackColor = Color.Transparent;
@@ -329,8 +331,8 @@ sealed class Guard : Form {
         var dirTip = new ToolTip();
         dirTip.SetToolTip(dirConfig, "软件目录配置（config.json）");
         Action placeDirConfig = () => {
-            dirConfig.Left = summary.Right + 6;
-            dirConfig.Top = summary.Top + (summary.Height - dirConfig.Height) / 2;
+            dirConfig.Left = summary.Right + 4;
+            dirConfig.Top = Math.Max(2, summary.Top + (summary.Height - dirConfig.Height) / 2);
         };
         summary.SizeChanged += (sender, args) => placeDirConfig();
         var refresh = PutButton(status, "刷新会话", 737, 14, 112, false, () => nextRefresh = TimeSpan.Zero);
