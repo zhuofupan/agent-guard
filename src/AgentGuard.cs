@@ -322,7 +322,7 @@ sealed class Guard : Form {
         dirConfig.Padding = Padding.Empty;
         dirConfig.TextAlign = ContentAlignment.MiddleCenter;
         dirConfig.Font = new Font("Segoe UI Emoji", 12, FontStyle.Bold);
-        dirConfig.ForeColor = Ink;
+        dirConfig.ForeColor = Green;
         dirConfig.BackColor = Color.Transparent;
         dirConfig.FlatAppearance.BorderSize = 0;
         dirConfig.FlatAppearance.MouseOverBackColor = Color.FromArgb(222, 240, 232);
