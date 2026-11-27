@@ -6,7 +6,7 @@
 
 ## 界面预览
 
-![主界面预览](docs/images/main.png)
+![主界面预览](docs/images/main.png?v=2)
 
 <table>
   <tr>
