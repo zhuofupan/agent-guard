@@ -126,6 +126,8 @@ public sealed class DetectConfig {
 
 sealed class Guard : Form {
     const string AppName = "自助喝水&关机管家";
+    const string RepoUrl = "https://github.com/zhuofupan/agent-guard";
+    const string AuthorName = "zhuofupan";
     static readonly Color Ink = Color.FromArgb(45, 39, 73), Muted = Color.FromArgb(89, 83, 112),
         Wash = Color.FromArgb(232, 240, 247), Blue = Color.FromArgb(97, 66, 167), Green = Color.FromArgb(0, 115, 89),
         Amber = Color.FromArgb(132, 80, 19), AlertRed = Color.FromArgb(171, 28, 46), CheckBlue = Color.FromArgb(33, 86, 151);
@@ -260,6 +262,30 @@ sealed class Guard : Form {
         var brand = At(AppName, 16, 37, 25, Ink, true);
         brand.UseMnemonic = false;
         heading.Controls.Add(brand);
+        var credit = new LinkLabel {
+            Text = "by " + AuthorName + "  ·  github.com/zhuofupan/agent-guard",
+            AutoSize = true,
+            Font = new Font("Microsoft YaHei UI", 9.5f),
+            ForeColor = Muted,
+            LinkColor = Blue,
+            ActiveLinkColor = Ink,
+            VisitedLinkColor = Blue,
+            LinkBehavior = LinkBehavior.HoverUnderline,
+            Cursor = Cursors.Hand,
+            BackColor = Color.Transparent,
+        };
+        var linkStart = credit.Text.IndexOf("github.com", StringComparison.Ordinal);
+        credit.Links.Add(linkStart, credit.Text.Length - linkStart, RepoUrl);
+        credit.LinkClicked += (sender, args) => {
+            try { Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true }); }
+            catch (Exception error) { MessageBox.Show("无法打开浏览器：" + error.Message, AppName); }
+        };
+        heading.Controls.Add(credit);
+        heading.Resize += (sender, args) => {
+            var mascot = (int)Math.Round(heading.ClientSize.Height * 0.69f);
+            credit.Location = new Point(Math.Max(brand.Right + 16, heading.ClientSize.Width - mascot - 44 - credit.Width),
+                heading.ClientSize.Height - credit.Height - 14);
+        };
         foreach (Control label in heading.Controls) label.BackColor = Color.Transparent;
         page.Controls.Add(heading, 0, 0);
 
