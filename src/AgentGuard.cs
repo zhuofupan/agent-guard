@@ -267,26 +267,26 @@ sealed class Guard : Form {
 
         var settings = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = new Padding(0, 0, 0, 10) };
         settings.Controls.Add(At("设置 · 关机与休息", 15, 10, 13, Ink, true));
-        var credit = new LinkLabel {
-            Text = "by " + AuthorName + " 🔗",
+        var authorLabel = At("by " + AuthorName, 0, 13, 9, Muted, false);
+        var repoLink = new LinkLabel {
+            Text = "🔗",
             AutoSize = true,
-            Font = new Font("Microsoft YaHei UI", 9.5f),
-            ForeColor = Muted,
+            Font = new Font("Segoe UI Emoji", 10f),
             LinkColor = Blue,
             ActiveLinkColor = Ink,
             VisitedLinkColor = Blue,
             LinkBehavior = LinkBehavior.HoverUnderline,
             Cursor = Cursors.Hand,
             BackColor = Color.Transparent,
+            AccessibleName = "GitHub 仓库",
         };
-        var linkStart = credit.Text.IndexOf("🔗", StringComparison.Ordinal);
-        credit.Links.Add(linkStart, credit.Text.Length - linkStart, RepoUrl);
-        credit.LinkClicked += (sender, args) => {
+        repoLink.LinkClicked += (sender, args) => {
             try { Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true }); }
             catch (Exception error) { MessageBox.Show("无法打开浏览器：" + error.Message, AppName); }
         };
-        new ToolTip().SetToolTip(credit, RepoUrl);
-        settings.Controls.Add(credit);
+        var repoTip = new ToolTip();
+        repoTip.SetToolTip(repoLink, RepoUrl);
+        settings.Controls.AddRange(new Control[] { authorLabel, repoLink });
         AddField(settings, "开始 H:mm", start, 16, 82);
         AddField(settings, "结束 H:mm", end, 110, 82);
         AddField(settings, "复检延时（分）", interval, 213, 115);
@@ -309,7 +309,8 @@ sealed class Guard : Form {
         var save = PutButton(settings, "保存设置", 737, 102, 112, true, Save);
         settings.Resize += (sender, args) => {
             AlignRight(settings, 24, 14, rest, warn, save);
-            credit.Location = new Point(save.Right - credit.Width, 12);
+            repoLink.Location = new Point(save.Right - repoLink.Width, 11);
+            authorLabel.Location = new Point(repoLink.Left - authorLabel.Width - 2, 13);
         };
         page.Controls.Add(settings, 0, 1);
 
