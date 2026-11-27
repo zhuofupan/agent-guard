@@ -262,8 +262,6 @@ sealed class Guard : Form {
 
         var settings = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = new Padding(0, 0, 0, 10) };
         settings.Controls.Add(At("设置 · 关机与休息", 15, 10, 13, Ink, true));
-        var dirConfig = PutButton(settings, "目录配置", 737, 6, 112, false, OpenDirectoryConfig);
-        dirConfig.Height = 28;
         AddField(settings, "开始 H:mm", start, 16, 82);
         AddField(settings, "结束 H:mm", end, 110, 82);
         AddField(settings, "复检延时（分）", interval, 213, 115);
@@ -284,10 +282,7 @@ sealed class Guard : Form {
         warn.BackColor = Color.FromArgb(255, 238, 242); warn.ForeColor = Color.FromArgb(150, 36, 63);
         warn.FlatAppearance.BorderColor = Color.FromArgb(238, 201, 211);
         var save = PutButton(settings, "保存设置", 737, 102, 112, true, Save);
-        settings.Resize += (sender, args) => {
-            AlignRight(settings, 24, 14, rest, warn, save);
-            dirConfig.Left = save.Left;
-        };
+        settings.Resize += (sender, args) => AlignRight(settings, 24, 14, rest, warn, save);
         page.Controls.Add(settings, 0, 1);
 
         var status = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(238, 249, 244), Margin = new Padding(0, 0, 0, 9) };
@@ -319,9 +314,14 @@ sealed class Guard : Form {
         sourceFilter.SelectedIndex = 0;
         sourceFilter.SelectedIndexChanged += (sender, args) => { sessionPage = 0; if (displayedRows != null) RenderSessions(); };
         status.Controls.Add(sourceFilter);
-        var refresh = PutButton(status, "刷新会话", 737, 14, 112, false, () => nextRefresh = TimeSpan.Zero);
+        var refresh = PutButton(status, "刷新会话", 701, 14, 104, false, () => nextRefresh = TimeSpan.Zero);
+        var dirConfig = PutButton(status, "📁", 813, 14, 38, false, OpenDirectoryConfig);
+        dirConfig.Font = new Font("Segoe UI Emoji", 12);
+        dirConfig.AccessibleName = "目录配置";
+        var dirTip = new ToolTip();
+        dirTip.SetToolTip(dirConfig, "软件目录配置（config.json）");
         status.Resize += (sender, args) => {
-            AlignRight(status, 24, 14, sourceLabel, sourceFilter, refresh);
+            AlignRight(status, 24, 10, sourceLabel, sourceFilter, refresh, dirConfig);
             detail.Size = new Size(Math.Max(0, sourceLabel.Left - detail.Left - 12), detail.Font.Height + 2);
         };
         page.Controls.Add(status, 0, 2);
